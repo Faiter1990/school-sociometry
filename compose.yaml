@@ -1,0 +1,32 @@
+services:
+  sociometry:
+    build: .
+    image: sociometry-local:latest
+    container_name: sociometry
+    restart: unless-stopped
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${HOST_PORT:-8000}:8000"
+    environment:
+      PORT: "8000"
+      SOCIOMETRY_PORT: "8000"
+      SOCIOMETRY_DATA_DIR: /data
+      SOCIOMETRY_SESSION_SECRET: ${SOCIOMETRY_SESSION_SECRET:-}
+      SOCIOMETRY_COOKIE_SECURE: ${SOCIOMETRY_COOKIE_SECURE:-0}
+    volumes:
+      - sociometry-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  sociometry-data:
